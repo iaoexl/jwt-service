@@ -2,24 +2,31 @@
 
 > 在某能耗系统的对接测试中，采用了 `JWT令牌` 进行安全认证。原版 [JwtService.java](java/JwtService.java) 脚本依赖复杂的 Java 运行环境，且需额外加载 [java-jwt-3.4.0.jar](java/java-jwt-3.4.0.jar) 依赖库，部署成本较高。
 > 
-> [main.py](src/main.py)  脚本在Windows环境中运行、测试，适配 [python-3.10](https://www.python.org/ftp/python/3.10.0/python-3.10.0rc2-amd64.exe) 程序。运行时需要将 `config.example.ini` 重命名为 `config.ini`
+> [main.py](src/main.py)  脚本在Windows环境中运行、测试，适配 [Python 3.14](https://www.python.org/downloads/release/python-31410/)（兼容 3.10+），已在 Python 3.14.10 + PyJWT 2.15.1 下验证。运行时需要将 `src/config.example.ini` 重命名为 `src/config.ini`
 
 ```cmd
-# 复制一份
-	copy config.example.ini config.ini
-# 重命名
-	ren config.example.ini config.ini
+cd src
+copy config.example.ini config.ini
 ```
 
-## 需要安装PyJWT库
+## 安装依赖
 ``` bash
-pip install PyJwt
+pip install -r requirements.txt
 ```
 
 ## notepad++ 运行python脚本
-```bash
-cmd /k cd /d "$(CURRENT_DIRECTORY)" & python "$(FULL_CURRENT_PATH)" & echo. & pause & exit
+
+在 Notepad++ 的“运行 → 运行”对话框中输入以下命令并保存：
+
+```cmd
+cmd /k cd /d "$(CURRENT_DIRECTORY)" && python -u "$(FULL_CURRENT_PATH)"
 ```
+
+- `python -u` 关闭输出缓冲，确保结果立即显示。
+- `cmd /k` 保留控制台窗口；不要再追加 `& pause` 或 `& exit`，否则只剩“请按任意键继续…”或窗口立即关闭。
+- 若使用 NppExec 插件，命令为：`npp_console 1 | python -u "$(FULL_CURRENT_PATH)"`。
+- 修改 Notepad++ 运行命令后需重启 Notepad++ 才能生效（退出时 Notepad++ 会回写 `shortcuts.xml`）。
+- 脚本本身不再等待回车；测试密钥长度不足的 PyJWT 警告已过滤，生产环境请改用至少 32 字节密钥。
 
 ## 代码推送与镜像同步说明
 
